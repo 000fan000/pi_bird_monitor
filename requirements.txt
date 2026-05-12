@@ -2,3 +2,4 @@ opencv-python
 pandas
 torch
 matplotlib
+ultralytics
