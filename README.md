@@ -109,6 +109,25 @@ Options:
 - `--snapshot-dir`: optional directory to save JPEG snapshots
 - `--snapshot-interval`: snapshot interval in seconds (default: 1.0)
 
+### 6. Plot detection statistics
+
+`plot_detection_stats.py` reads `all_detections.csv` and generates two JPEG charts:
+
+- `top_object_counts.jpg` — counts of the most detected object classes
+- `top3_time_distribution.jpg` — time distribution of the top 3 detected object classes
+
+```bash
+python3 plot_detection_stats.py --csv all_detections.csv
+```
+
+Options:
+
+- `--csv`: input CSV file (default: `all_detections.csv`)
+- `--top-counts-output`: output JPG path for top object counts
+- `--time-distribution-output`: output JPG path for top 3 object time distribution
+- `--time-bin`: time bin size in seconds for aggregating detections in the time distribution chart (default: 1.0)
+- `--top-n`: number of top object classes to show in the first chart (default: 10)
+
 ## Configuration
 
 Before using `bird_send_email.py`, update the email settings at the top of the file:
