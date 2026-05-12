@@ -4,35 +4,31 @@ A simple Raspberry Pi bird monitoring project for recording, detecting, and aler
 
 ## Project Overview
 
-This repository contains three Python scripts:
+This repository contains Python scripts for bird detection and video processing:
 
-- `video_lapse.py` - record camera video during a daily window or capture a timelapse with Picamera2.
-- `video_parse.py` - analyze a saved video file, detect birds with YOLOv5, write bird counts to `bird_counts.csv`, and plot a bird count graph.
-- `bird_send_email.py` - run bird detection on a video file, save snapshots, and email alerts when birds are detected.
+- `video_lapse.py` - Record camera video during a daily window or capture a timelapse with Picamera2.
+- `video_parse.py` - Analyze a saved video file, detect birds with YOLOv5, write bird counts to `bird_counts.csv`, and plot a bird count graph.
+- `bird_send_email.py` - Run bird detection on a video file, save snapshots, and email alerts when birds are detected.
+- `output_all_detections.py` - Process a video to detect all objects (not just birds), save detections to CSV and JSON, with timing metrics.
+- `output_boxed_video.py` - Process a video to draw bounding boxes on detected objects, optionally output a boxed video and periodic JPEG snapshots.
 
 ## Requirements
 
 - Python 3.9+ (recommend Python 3.11)
-- `opencv-python`
-- `torch`
-- `pandas`
-- `matplotlib`
-- `numpy`
-- `picamera2` (for `video_lapse.py` on Raspberry Pi)
-- `ffmpeg` (for timelapse video creation in `video_lapse.py`)
+- Dependencies listed in `requirements.txt`
 
 ## Install Dependencies
 
 Install Python packages with pip:
 
 ```bash
-python3 -m pip install opencv-python torch pandas matplotlib numpy
+pip install -r requirements.txt
 ```
 
 For Raspberry Pi camera recording, also install `picamera2` and ensure `ffmpeg` is available:
 
 ```bash
-python3 -m pip install picamera2
+pip install picamera2
 brew install ffmpeg  # macOS
 sudo apt install ffmpeg  # Raspberry Pi / Debian
 ```
@@ -86,6 +82,33 @@ Options:
 - `--video`: input video file path (default: `input.mp4`)
 - `--cooldown`: minimum seconds between alert emails (default: `180`)
 
+### 4. Output all detections from a video
+
+`output_all_detections.py` processes a video to detect all objects, saves detections to `all_detections.csv` and `all_detections.json`, and prints timing metrics.
+
+```bash
+python3 output_all_detections.py --video input.mp4
+```
+
+Options:
+
+- `--video`: input video file path (default: `input.mp4`)
+
+### 5. Output boxed video and snapshots
+
+`output_boxed_video.py` processes a video to draw bounding boxes on detected objects, optionally outputs a boxed video and periodic JPEG snapshots.
+
+```bash
+python3 output_boxed_video.py --video input.mp4 --output-video boxed.mp4 --snapshot-dir snapshots
+```
+
+Options:
+
+- `--video`: input video file path (required)
+- `--output-video`: optional output video path (MP4)
+- `--snapshot-dir`: optional directory to save JPEG snapshots
+- `--snapshot-interval`: snapshot interval in seconds (default: 1.0)
+
 ## Configuration
 
 Before using `bird_send_email.py`, update the email settings at the top of the file:
@@ -99,8 +122,9 @@ If you use Gmail, create an App Password and enter it into `GMAIL_APP_PASSWORD`.
 ## Notes
 
 - `video_lapse.py` uses the Raspberry Pi camera and is intended for use on Raspberry Pi hardware.
-- `video_parse.py` and `bird_send_email.py` use YOLOv5 via `torch.hub` and require network access the first time the model is downloaded.
+- Detection scripts (`video_parse.py`, `bird_send_email.py`, `output_all_detections.py`, `output_boxed_video.py`) use YOLOv5 via `torch.hub` and require network access the first time the model is downloaded.
 - Press `q` while the preview window is active to stop video playback during analysis.
+- Scripts support GPU acceleration on compatible hardware (e.g., Apple Silicon Macs via MPS).
 
 ## Output Files
 
